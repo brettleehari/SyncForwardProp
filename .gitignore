@@ -1,0 +1,25 @@
+# The remote repo carries only the GitHub Pages site (docs/), the README, and
+# the licence. Authoring and build tooling stay local and are not published.
+
+# Paper sources + build tooling — kept local, not pushed
+/code/
+/Synchronous_Forward_Propagation_Main.md
+/Synchronous_Forward_Propagation_Supplementary.md
+
+# Dataset source — kept local for the build scripts. The public, downloadable
+# copy is docs/propagation_events.csv.
+/data/
+
+# Regenerable artifact mirrors — the published copies live in docs/. These dirs
+# only reappear locally when the build scripts are run.
+/paper/
+/figures/
+/dashboards/
+
+# Build scratch
+tmp*.html
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store

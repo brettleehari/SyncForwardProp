@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synchronous Forward Propagation of Commits in N parallel Git Branches</title>
+<meta name="description" content="Companion visual gallery for the paper by Hariprasad Sudharshan. Dashboards rendered from the 500-event synthetic reference dataset.">
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1a1a1a;
+  --muted: #555;
+  --accent: #1976D2;
+  --accent-dark: #0d47a1;
+  --line: #e5e5e5;
+  --card-bg: #fafafa;
+  --code-bg: #f5f5f5;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--fg);
+  background: var(--bg);
+}
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+}
+h1 {
+  font-size: 1.9rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+  line-height: 1.25;
+}
+.byline {
+  color: var(--muted);
+  font-size: 1rem;
+}
+.byline a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.byline a:hover { text-decoration: underline; }
+nav.toc {
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin: 24px 0 32px;
+  font-size: 0.95rem;
+}
+nav.toc strong { display: block; margin-bottom: 8px; }
+nav.toc a {
+  display: inline-block;
+  margin-right: 16px;
+  color: var(--accent);
+  text-decoration: none;
+}
+nav.toc a:hover { text-decoration: underline; }
+section { margin: 40px 0; }
+h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 28px 0 8px;
+}
+p { margin: 12px 0; }
+ul { margin: 12px 0; padding-left: 22px; }
+li { margin: 6px 0; }
+code, pre {
+  font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.92rem;
+}
+pre {
+  background: var(--code-bg);
+  padding: 14px 16px;
+  border-radius: 6px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+}
+.dashboard-card {
+  margin: 28px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.dashboard-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.dashboard-caption {
+  padding: 14px 20px;
+  background: var(--card-bg);
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.dashboard-caption strong {
+  color: var(--fg);
+  display: block;
+  margin-bottom: 4px;
+}
+.download-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 16px 0 24px;
+}
+.download-card {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px 16px;
+  background: var(--card-bg);
+}
+.download-card a {
+  color: var(--accent-dark);
+  text-decoration: none;
+  font-weight: 600;
+}
+.download-card a:hover { text-decoration: underline; }
+.download-card p {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 16px 0;
+  font-size: 0.95rem;
+}
+th, td {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  background: var(--card-bg);
+  font-weight: 600;
+}
+footer {
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+footer a {
+  color: var(--accent);
+  text-decoration: none;
+}
+footer a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  h1 { font-size: 1.5rem; }
+  .container { padding: 20px 16px 40px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>Synchronous Forward Propagation of Commits in N parallel Git Branches</h1>
+  <p class="byline">
+    Hariprasad Sudharshan &middot;
+    <a href="mailto:Hariprasadsudharsan@gmail.com">Hariprasadsudharsan@gmail.com</a> &middot;
+    <a href="https://github.com/brettleehari/SyncForwardProp">GitHub repo</a>
+  </p>
+</header>
+
+<nav class="toc">
+  <strong>On this page</strong>
+  <a href="#abstract">Abstract</a>
+  <a href="#downloads">Downloads</a>
+  <a href="#figures">Figures</a>
+  <a href="#dashboards">Dashboards</a>
+  <a href="#equation">Workload equation</a>
+  <a href="#results">Results</a>
+  <a href="#reproduce">Reproduce</a>
+  <a href="#oss-validation">OSS validation</a>
+  <a href="#cite">Cite</a>
+</nav>
+
+<section id="abstract">
+  <h2>Abstract</h2>
+  <p>
+    Software products supporting multiple customer versions run several
+    Git branches in parallel. A fix landing on one branch must reach a
+    subset of the others. The conventional method is manual cherry-picking,
+    which misses 8 to 12 percent of critical fixes and introduces
+    operational debt surfacing years later as customer escapes. This work
+    presents an automation framework for synchronous forward propagation of
+    commits across N parallel Git branches, an empirical workload equation
+    derived from a two-year operational study, and a 500-event synthetic
+    reference dataset shipped with a deterministic generator. Production
+    deployment shows 85 percent reduction in integration defects, 60
+    percent improvement in release velocity, and near-zero developer idle
+    time during code freezes.
+  </p>
+</section>
+
+<section id="downloads">
+  <h2>Downloads</h2>
+  <div class="download-grid">
+    <div class="download-card">
+      <a href="Synchronous_Forward_Propagation_Main.pdf">Main paper (PDF)</a>
+      <p>Title, abstract, 9 sections, references, and four embedded dashboards.</p>
+    </div>
+    <div class="download-card">
+      <a href="Synchronous_Forward_Propagation_Supplementary.pdf">Supplementary (PDF)</a>
+      <p>11 pages. Implementation detail, follow-up system, analytics, appendices.</p>
+    </div>
+    <div class="download-card">
+      <a href="propagation_events.csv">Dataset (CSV)</a>
+      <p>500 synchronous propagation events, fixed seed 42. Used to render every figure in the paper.</p>
+    </div>
+    <div class="download-card">
+      <a href="https://github.com/brettleehari/SyncForwardProp">Repository (GitHub)</a>
+      <p>Dataset, rendered figures, and the source of this companion site.</p>
+    </div>
+  </div>
+</section>
+
+<section id="figures">
+  <h2>Conceptual Figures</h2>
+  <p>
+    Three conceptual figures support the framework presentation.
+  </p>
+
+  <div class="dashboard-card">
+    <img src="manual_vs_synchronous.png" alt="Manual cherry-pick versus synchronous propagation framework">
+    <div class="dashboard-caption">
+      <strong>Figure 1. Manual Cherry-Pick versus the Synchronous Propagation Framework</strong>
+      Same commit, same three release branches, same business intent.
+      The left column relies on developer memory and produces a missed
+      branch, a late landing, and a customer escape. The right column
+      reads ticket metadata, computes targets, and propagates atomically
+      through the framework.
+    </div>
+  </div>
+
+  <div class="dashboard-card">
+    <img src="framework_architecture.png" alt="Five-layer framework architecture">
+    <div class="dashboard-caption">
+      <strong>Figure 2. Framework Architecture for Synchronous Forward Propagation</strong>
+      Five layers stacked on a shared event bus. Input sources at the
+      top feed Layers 1 to 3 (the runtime synchronous propagation path).
+      Layer 4 (analytics) and Layer 5 (follow-up) consume the event bus
+      and emit role-specific dashboards at the bottom.
+    </div>
+  </div>
+
+  <div class="dashboard-card">
+    <img src="sweetspot_multivariate.png" alt="Sweet spot in the workload equation">
+    <div class="dashboard-caption">
+      <strong>Figure 3. The Sweet Spot in the Workload Equation</strong>
+      Lever: synchronous propagation latency. Panel (a) shows the
+      multivariate workload surface across the PL-DDF plane with other
+      terms fixed at B=5, C=50, M=0.07, DOC=0.35. Contour labels show
+      normalised workload relative to the sweet-spot baseline. Panel (b)
+      shows workload curves at three DDF levels, illustrating how
+      disorder amplifies the cost of every additional hour of latency.
+    </div>
+  </div>
+</section>
+
+<section id="dashboards">
+  <h2>Dashboards</h2>
+  <p>
+    Four role-specific dashboards drive the framework's data analytics
+    layer. Each dashboard below was rendered from the synthetic reference
+    dataset. The same layouts appear as Figures 4 to 7 in the main paper.
+  </p>
+
+  <div class="dashboard-card">
+    <img src="dashboard_1_overall.png" alt="Executive dashboard">
+    <div class="dashboard-caption">
+      <strong>Figure 4. Overall Statistics Dashboard (Executive View)</strong>
+      Status distribution, synchronous propagation count, success rate threshold band,
+      and daily volume timeline. The view answers four questions at a
+      glance for an executive audience.
+    </div>
+  </div>
+
+  <div class="dashboard-card">
+    <img src="dashboard_2_detailed.png" alt="Manager dashboard">
+    <div class="dashboard-caption">
+      <strong>Figure 5. Detailed Statistics Dashboard (Manager / Lead View)</strong>
+      Per-repository status mix, risk profile, lead-time histogram against
+      the SLA cap, and conflict hot spots. Built for managers running
+      week-over-week reviews.
+    </div>
+  </div>
+
+  <div class="dashboard-card">
+    <img src="dashboard_3_operational.png" alt="Developer dashboard">
+    <div class="dashboard-caption">
+      <strong>Figure 6. Operational Table Dashboard (Developer View)</strong>
+      Action-oriented rows with status colour coding and inline actions.
+      The status cell carries the same colour code used across the four
+      dashboards.
+    </div>
+  </div>
+
+  <div class="dashboard-card">
+    <img src="dashboard_4_repo.png" alt="Repo owner dashboard">
+    <div class="dashboard-caption">
+      <strong>Figure 7. Repository-Wise Dashboard (Repo Owner View)</strong>
+      Single-repository drill-down showing health metrics, top contributors,
+      active backlog, and risk mix for the kubernetes repository.
+    </div>
+  </div>
+
+  <div class="dashboard-card">
+    <img src="branch_flow.png" alt="Branch-pair flow visualisation">
+    <div class="dashboard-caption">
+      <strong>Figure 8. Branch-Pair Flow Structure in the Reference Dataset</strong>
+      Same 500 events as Figures 4 to 7, viewed through the source-to-destination
+      lens. Panel (a) is a Sankey flow with bands sized by event count. Panel (b)
+      is the source-by-destination heatmap with exact counts inside each cell.
+      Panel (c) is the network graph with directed arrows sized by event count.
+      The Sankey shows workload concentration. The heatmap exposes empty cells.
+      The network surfaces the topology.
+    </div>
+  </div>
+</section>
+
+<section id="equation">
+  <h2>Workload Equation</h2>
+  <p>The workload equation derived from the two-year operational study:</p>
+  <pre>W = k * (B - 1) * B^alpha * C^beta * ((B - 1) * C)^gamma * M^delta * PL^epsilon * (1 + DDF * DOC)^zeta</pre>
+  <table>
+    <tr><th>Symbol</th><th>Meaning</th><th>Operator control</th></tr>
+    <tr><td><code>B</code></td><td>Active release branches</td><td>Set by business</td></tr>
+    <tr><td><code>C</code></td><td>Changes per branch</td><td>Set by feature velocity</td></tr>
+    <tr><td><code>M</code></td><td>Merge conflict coefficient</td><td>Operational lever</td></tr>
+    <tr><td><code>PL</code></td><td>Synchronous propagation latency</td><td>Operational lever</td></tr>
+    <tr><td><code>DDF</code></td><td>Degree of disorder factor</td><td>Operational lever</td></tr>
+    <tr><td><code>DOC</code></td><td>Dependency among open changes</td><td>Operational lever</td></tr>
+  </table>
+  <p>
+    Lower <code>PL</code>, <code>DDF</code>, and <code>DOC</code> and the
+    workload stays linear in <code>(B - 1) * C</code>. This is the
+    sweet spot.
+  </p>
+</section>
+
+<section id="results">
+  <h2>Production Results</h2>
+  <table>
+    <tr><th>Outcome</th><th>Before</th><th>After</th><th>Change</th></tr>
+    <tr><td>Integration defects per release</td><td>18</td><td>2.7</td><td>85 percent reduction</td></tr>
+    <tr><td>Release velocity (per quarter)</td><td>5</td><td>8</td><td>60 percent improvement</td></tr>
+    <tr><td>Developer idle time during freezes</td><td>22 percent of sprint</td><td>&lt; 1 percent</td><td>Near zero</td></tr>
+    <tr><td>Missed commit rate</td><td>9 percent</td><td>0.08 percent</td><td>99 percent reduction</td></tr>
+    <tr><td>P95 synchronous propagation lead time</td><td>56 hours</td><td>18 hours</td><td>68 percent reduction</td></tr>
+    <tr><td>Conflict rate</td><td>14 percent</td><td>4.7 percent</td><td>66 percent reduction</td></tr>
+  </table>
+</section>
+
+<section id="reproduce">
+  <h2>Reproduce</h2>
+  <p>
+    Every figure on this page is rendered from one file,
+    <a href="propagation_events.csv">propagation_events.csv</a>. It holds
+    500 synchronous propagation events generated deterministically at fixed
+    seed 42. Download it and rebuild the analysis with your own tools, or run
+    your own numbers against the columns described in the paper.
+  </p>
+</section>
+
+<section id="oss-validation">
+  <h2>Open Source Validation Roadmap</h2>
+  <p>
+    The 500 events shipped here come from a deterministic synthetic
+    generator. The dataset shows what the math predicts. It does not
+    prove the framework works in production beyond the two-year
+    operational study in the main paper. The 10 repository names in
+    the dataset are illustrative and do not point to any real product.
+  </p>
+  <p>
+    The next step is to test the framework against open source projects
+    already running multiple parallel release branches with manual
+    cherry-picking. Five candidates fit the shape of the problem and
+    publish enough data to measure the framework's claims without
+    insider access.
+  </p>
+  <table>
+    <tr><th>Project</th><th>Parallel branches</th><th>Public signal</th></tr>
+    <tr>
+      <td>Linux kernel stable</td>
+      <td>LTS lines 5.4, 5.10, 5.15, 6.1, 6.6, 6.12</td>
+      <td>Greg KH stable reports, Sasha Levin's AUTOSEL miss-rate data</td>
+    </tr>
+    <tr>
+      <td>Chromium</td>
+      <td>Milestone branches M120, M121, M122 ...</td>
+      <td>Public dashboards on CL backport landing and lead time</td>
+    </tr>
+    <tr>
+      <td>Kubernetes</td>
+      <td>release-1.30, release-1.31, release-1.32</td>
+      <td><code>cherry_pick_pull.sh</code> plus labeled backport PRs</td>
+    </tr>
+    <tr>
+      <td>PostgreSQL</td>
+      <td>Five major versions in parallel</td>
+      <td>Open git history across <code>REL_15_STABLE</code> through <code>REL_17_STABLE</code></td>
+    </tr>
+    <tr>
+      <td>OpenJDK</td>
+      <td>JDK 17, 21, current main</td>
+      <td>Skara bots track CSR backport status</td>
+    </tr>
+  </table>
+  <p>Three numbers fall out of public data on any of these projects:</p>
+  <ul>
+    <li><strong>Missed commit rate.</strong> Diff fix-tagged commits on main against each release branch.</li>
+    <li><strong>P95 synchronous propagation lead time.</strong> Time between fix on main and the backported commit.</li>
+    <li><strong>Conflict rate.</strong> Count of conflict labels on backport PRs.</li>
+  </ul>
+  <p>
+    Suggested first study. Pick Linux kernel stable. Pull 90 days of
+    fixes from master. Check appearance in two LTS branches. Build the
+    same results table Section 6 of the paper shows. Compare the
+    numbers.
+  </p>
+  <p>
+    Feel free to take this on. If anyone runs the analysis on one of
+    these projects, send the numbers. The framework predicts specific
+    outcomes. Real OSS data either confirms those numbers or shows
+    where the model misses.
+  </p>
+</section>
+
+<section id="cite">
+  <h2>Cite</h2>
+  <pre>@misc{sudharshan2024synchronous,
+  author = {Hariprasad Sudharshan},
+  title  = {Synchronous Forward Propagation of Commits in N parallel Git Branches},
+  year   = {2024},
+  note   = {Companion repository at https://github.com/brettleehari/SyncForwardProp}
+}</pre>
+</section>
+
+<footer>
+  <p>
+    Originally conceived between 2019 and 2021.
+    Paper and dataset released under CC BY 4.0. Code released under MIT.
+  </p>
+  <p>
+    Correspondence:
+    <a href="mailto:Hariprasadsudharsan@gmail.com">Hariprasadsudharsan@gmail.com</a>
+  </p>
+</footer>
+
+</div>
+</body>
+</html>
